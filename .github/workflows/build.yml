@@ -1,0 +1,44 @@
+name: Build DexForge APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.2'
+
+      # Kunci penandatangan untuk APK hasil edit (dipakai aplikasi di perangkat).
+      # Jika app/src/main/assets/key.pk8 + cert.der sudah di-commit, kunci itu dipakai (tanda tangan stabil).
+      - name: Siapkan kunci penandatangan
+        run: |
+          mkdir -p app/src/main/assets
+          if [ ! -f app/src/main/assets/key.pk8 ] || [ ! -f app/src/main/assets/cert.der ]; then
+            openssl req -x509 -newkey rsa:2048 -nodes -days 10000 \
+              -keyout /tmp/key.pem -out /tmp/cert.pem -subj "/CN=DexForge"
+            openssl pkcs8 -topk8 -inform PEM -outform DER -in /tmp/key.pem \
+              -out app/src/main/assets/key.pk8 -nocrypt
+            openssl x509 -outform DER -in /tmp/cert.pem -out app/src/main/assets/cert.der
+          fi
+
+      - name: Build
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DexForge-apk
+          path: app/build/outputs/apk/release/*.apk

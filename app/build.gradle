@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.dexforge.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.dexforge.app'
+        minSdk 23            // Android 6.0
+        targetSdk 33
+        versionCode 1
+        versionName '1.0'
+        // Murni Java/Kotlin tanpa kode native: otomatis jalan di 32-bit (armeabi-v7a/x86) maupun 64-bit.
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+        coreLibraryDesugaringEnabled true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    packaging {
+        resources {
+            excludes += [
+                'META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*',
+                'META-INF/INDEX.LIST', 'META-INF/*.kotlin_module', 'META-INF/versions/**',
+                'META-INF/MANIFEST.MF', 'about.html'
+            ]
+        }
+    }
+}
+
+configurations.all {
+    // smali membawa guava varian JRE; paksa varian Android supaya jalan di Android 6.
+    resolutionStrategy.force 'com.google.guava:guava:32.1.3-android'
+}
+
+dependencies {
+    implementation 'org.smali:smali:2.5.2'
+    implementation 'org.smali:baksmali:2.5.2'
+    implementation 'org.smali:dexlib2:2.5.2'
+    implementation 'com.android.tools.build:apksig:7.4.2'
+    implementation 'com.google.guava:guava:32.1.3-android'
+
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.activity:activity:1.8.2'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'com.google.android.material:material:1.9.0'
+
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
+}
